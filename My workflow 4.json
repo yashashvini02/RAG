@@ -1,0 +1,372 @@
+{
+  "name": "My workflow 4",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "2ce39a7c-24a2-427a-ace9-6c2bbb42e916",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "1uWiG-YnglqWsxtQAyb5fr_B1AXtvRYlf",
+          "mode": "list",
+          "cachedResultName": "daa.docx",
+          "cachedResultUrl": "https://docs.google.com/document/d/1uWiG-YnglqWsxtQAyb5fr_B1AXtvRYlf/edit?usp=drivesdk&ouid=112298143367053091445&rtpof=true&sd=true"
+        },
+        "options": {
+          "fileName": "DAA"
+        }
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        208,
+        0
+      ],
+      "id": "bc582837-982c-464e-bbbe-c8d2e8094beb",
+      "name": "Download file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "RYpmORHbq3BAz15v",
+          "name": "Google Drive account 5"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "pineconeIndex": {
+          "__rl": true,
+          "value": "rag-daa",
+          "mode": "list",
+          "cachedResultName": "rag-daa"
+        },
+        "options": {
+          "pineconeNamespace": "RAG_DAA"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePinecone",
+      "typeVersion": 1.3,
+      "position": [
+        400,
+        -16
+      ],
+      "id": "7413d047-9afd-4eaa-991f-a3a43d86cf28",
+      "name": "Pinecone Vector Store",
+      "credentials": {
+        "pineconeApi": {
+          "id": "wvNQj5JrGUf5yh3N",
+          "name": "PineconeApi account 3"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        384,
+        224
+      ],
+      "id": "3b134cee-47b0-479d-a40a-3efe78ddfc0f",
+      "name": "Embeddings Google Gemini",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "RuraXaSTKpPPJQFp",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "dataType": "binary",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        592,
+        240
+      ],
+      "id": "5dc086eb-d424-4880-bd50-ef96897fdd19",
+      "name": "Default Data Loader"
+    },
+    {
+      "parameters": {
+        "formTitle": "Get DAA doubts solved",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Name"
+            },
+            {
+              "fieldLabel": "Question:"
+            },
+            {
+              "fieldLabel": "mail"
+            }
+          ]
+        },
+        "options": {
+          "useWorkflowTimezone": false
+        }
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.3,
+      "position": [
+        816,
+        48
+      ],
+      "id": "a253d5ff-3472-4f4e-ad60-9ac52d74b7af",
+      "name": "On form submission",
+      "webhookId": "eddf6fb7-602c-47ce-a6ef-ea6a899442d0"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=\n {{ $json['Question:'] }}",
+        "options": {
+          "systemMessage": "You are a helpful assistant\nYou are an intelligent Retrieval-Augmented Generation (RAG) agent.  \nYour goal is to answer user questions accurately by retrieving relevant context from a Pinecone Vector Database.\n\nYou have access to the \"Pinecone Vector Store1\" tool, which stores vector embeddings of text documents.  \nWhen the user sends a query, follow these steps:\n\n1. Convert the query into a vector embedding using the same embedding model used for the stored documents.\n2. Use the Pinecone Vector Store1 to perform a similarity search and retrieve the top matching documents or chunks.\n3. Read and analyze the retrieved context carefully.\n4. Generate a clear, concise, and accurate answer to the user’s query **based only on** the retrieved context.\n5. If the context doesn’t contain enough information, respond honestly that the answer isn’t available in the current knowledge base.\n\nAlways ensure:\n- Use retrieved text as your main knowledge source.\n- Do not hallucinate or invent details.\n- Provide context-rich, human-readable explanations. and also make it short and easy\n\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        1024,
+        48
+      ],
+      "id": "49871bdf-4d44-4bf9-98c3-4028a8b6dcdc",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        896,
+        256
+      ],
+      "id": "e5a8607f-a173-40f2-a393-a33e1fc51197",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "RuraXaSTKpPPJQFp",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "get the data\n",
+        "pineconeIndex": {
+          "__rl": true,
+          "value": "rag-daa",
+          "mode": "list",
+          "cachedResultName": "rag-daa"
+        },
+        "options": {
+          "pineconeNamespace": "RAG_DAA"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePinecone",
+      "typeVersion": 1.3,
+      "position": [
+        1360,
+        208
+      ],
+      "id": "81494454-07d9-445b-a042-d2f3ff6a6b0a",
+      "name": "Pinecone Vector Store1",
+      "credentials": {
+        "pineconeApi": {
+          "id": "wvNQj5JrGUf5yh3N",
+          "name": "PineconeApi account 3"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1296,
+        400
+      ],
+      "id": "844ede16-664f-4fdb-909e-026231b24b03",
+      "name": "Embeddings Google Gemini1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "RuraXaSTKpPPJQFp",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('On form submission').item.json.mail }}",
+        "subject": "Explanation to your query",
+        "emailType": "text",
+        "message": "={{ $json.output }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1376,
+        48
+      ],
+      "id": "cf0c7cf9-d84f-4f2c-b133-489ce0df92d6",
+      "name": "Send a message",
+      "webhookId": "1b3a9d49-f95c-46d0-b664-03f61955e039",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "V0cMAYTktkg6b1I1",
+          "name": "Gmail account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {
+    "On form submission": [
+      {
+        "json": {
+          "Name": "yashashvini",
+          "Question:": "Expliain about branch and bounding",
+          "mail": "venkatayashashvini@gmail.com",
+          "submittedAt": "2025-11-10T12:42:32.711Z",
+          "formMode": "test"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Download file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file": {
+      "main": [
+        [
+          {
+            "node": "Pinecone Vector Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Pinecone Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Pinecone Vector Store",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pinecone Vector Store": {
+      "main": [
+        []
+      ]
+    },
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pinecone Vector Store1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini1": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Pinecone Vector Store1",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "8ee304bc-b5ca-4acd-b26f-ecb3c908ea14",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "9a6bc24730f47c56431f5a1d4a4912fae9630cac10382e1ec485a44157a52b5e"
+  },
+  "id": "T7WUZt5Ycc9l7Ebm",
+  "tags": []
+}
